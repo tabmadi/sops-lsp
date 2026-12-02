@@ -1,7 +1,5 @@
-//! Decryption, delegated to the `sops` binary.
-//!
-//! Nothing here writes a file. The plaintext lives in this process's memory for as long as the
-//! document is open, and `forget` drops it when the editor closes the document.
+//! Decryption by the `sops` binary. Nothing here writes a file.
+//! The plaintext lives in memory while the document is open, and `forget` drops it when the editor closes it.
 
 use std::collections::HashMap;
 use std::process::Command;
@@ -67,7 +65,7 @@ fn decrypted(sops: &str, path: &str) -> Result<Vec<String>, String> {
     let output = command.arg("decrypt").arg(path).output().map_err(|err| {
         format!(
             "could not run `{sops}`: {err}. Set `lsp.sops-lsp.initialization_options.sops.path` \
-                 to the binary — a version-managed install needs a shim or an absolute path"
+                 to the binary. A version-managed install needs a shim or an absolute path"
         )
     })?;
     if !output.status.success() {

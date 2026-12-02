@@ -1,8 +1,5 @@
-//! A language server for SOPS-encrypted files.
-//!
-//! Decrypted values are shown, never written. Zed advertises `did_save` and not
-//! `will_save_wait_until`, so a server cannot re-encrypt a buffer before the editor flushes it
-//! to disk; until that lands, this server does not touch buffer contents at all — see README.md.
+//! A language server for SOPS-encrypted files. It shows decrypted values and never writes them.
+//! Zed has no `will_save_wait_until`, so the server cannot re-encrypt before a save. It leaves buffers alone, per ADR-0000.
 
 mod decrypt;
 
@@ -105,7 +102,7 @@ impl LanguageServer for Backend {
         let value = match decrypt::value_of(&sops, &uri, &key, line_number) {
             Ok(Some(value)) => format!("```\n{value}\n```"),
             Ok(None) => return Ok(None),
-            // The reason a decrypt failed is the useful half — a missing key, a stale recipient.
+            // The reason a decrypt failed is the useful half, such as a missing key or a stale recipient.
             // It never contains file content.
             Err(reason) => format!("**sops**: {reason}"),
         };

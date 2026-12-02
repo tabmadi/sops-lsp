@@ -1,53 +1,32 @@
 name: Documentation Improvement
-description: Suggest improvements to our documentation
-title: "docs: "
-labels: [ "documentation" ]
-assignees: [ ]
+description: Suggest a change to the documentation
+labels: ["kind/docs", "status/triage"]
+assignees: []
 
 body:
-  - type: dropdown
-    id: doc-type
+  - type: markdown
     attributes:
-      label: Documentation Type
-      description: What type of documentation needs improvement?
-      options:
-        - README
-        - API Documentation
-        - Code Comments
-        - Examples/Tutorials
-        - Installation Instructions
-        - Configuration Guide
-        - Other (please specify in description)
+      value: Use a plain title that names the gap, such as `Setup guide omits the cache variables`.
+  - type: textarea
+    id: improvement
+    attributes:
+      label: What needs to improve
+      description: Describe the gap, who it affects, and what readers should be able to do.
+      placeholder: The setup guide omits a setting that operators need to turn on the cache.
     validations:
       required: true
   - type: input
     id: location
     attributes:
-      label: Documentation Location
-      description: Where is the documentation that needs improvement? (URL, file path, etc.)
-      placeholder: e.g., README.md or https://github.com/user/repo/blob/main/docs/guide.md
-    validations:
-      required: true
-  - type: textarea
-    id: current-state
-    attributes:
-      label: Current State
-      description: What does the current documentation say or not say?
-      placeholder: The current documentation is missing information about...
-    validations:
-      required: true
-  - type: textarea
-    id: improvement
-    attributes:
-      label: Suggested Improvement
-      description: How should the documentation be improved?
-      placeholder: I suggest adding/changing...
+      label: Location
+      description: The URL or file path of the documentation.
+      placeholder: README.md or https://github.com/user/repo/blob/main/docs/guide.md
     validations:
       required: true
   - type: textarea
     id: additional-context
     attributes:
-      label: Additional Context
-      description: Add any other context about the documentation improvement here.
+      label: Additional context
+      description: Add any other information about the change here.
     validations:
       required: false

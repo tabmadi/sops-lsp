@@ -1,7 +1,7 @@
 name: Release
 
-# The Zed extension downloads the server from a release asset rather than bundling it, and it
-# resolves the asset by name: sops-lsp-<arch>-<os>.tar.gz (editors/zed/src/lib.rs).
+# The Zed extension downloads the server from a release asset, and finds it by the name sops-lsp-<target>.tar.gz.
+# editors/zed/src/lib.rs holds that name.
 on:
   push:
     tags: ["v*"]
@@ -28,16 +28,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Add the target
-        run: rustup target add ${{ matrix.target }}
+      - uses: extractions/setup-just@v3
 
-      - name: Build
-        run: cargo build --release --target ${{ matrix.target }}
-
-      - name: Package
-        run: |
-          tar -czf "sops-lsp-${{ matrix.target }}.tar.gz" \
-            -C "target/${{ matrix.target }}/release" sops-lsp
+      - name: Build and package
+        env:
+          TARGET: ${{ matrix.target }}
+        run: just release-asset
 
       - uses: actions/upload-artifact@v4
         with:
@@ -48,16 +44,15 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
+
       - uses: actions/download-artifact@v4
         with:
           merge-multiple: true
 
+      - uses: extractions/setup-just@v3
+
       - name: Publish
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          gh release create "${{ github.ref_name }}" \
-            --repo "${{ github.repository }}" \
-            --title "${{ github.ref_name }}" \
-            --generate-notes \
-            sops-lsp-*.tar.gz
+        run: just release-publish

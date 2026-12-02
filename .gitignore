@@ -20,4 +20,11 @@
 # Environment variable files
 .env
 .env*
+!.envrc
 !.env.example
+
+# Nix, per ADR-0100
+.direnv/
+result
+result-*
+.pre-commit-config.yaml

@@ -1,6 +1,6 @@
 # Agent guide
 
-Tool-agnostic guide for any coding agent (Codex, Cursor, Claude Code, or another) working in this repo. `AGENTS.md` is the one standard: an agent either reads it or it does not — the repo carries no per-tool shim files (`CLAUDE.md`, `.cursor/rules/`, etc.). A tool that ignores `AGENTS.md` is a limitation of that tool, not something the repo works around.
+This guide is for any coding agent that works in this repo. `AGENTS.md` is the one standard, and the repo has no per-tool files such as `CLAUDE.md`.
 
 ## The one rule that outranks this file
 
@@ -15,25 +15,25 @@ A language server for SOPS-encrypted files, plus the Zed extension that starts i
 | `src/` | native binary `sops-lsp` | `cargo build`, and the release workflow for each platform |
 | `editors/zed/` | `wasm32-wasip2` cdylib | Zed itself, on `zed: install dev extension` |
 
-`editors/zed` is excluded from the workspace and has its own lockfile. Every task that spans both crates names both — a bare `cargo` command at the root does not reach the extension.
+`editors/zed` is excluded from the workspace and has its own lockfile. Every task that spans both crates names both. A bare `cargo` command at the root does not reach the extension.
 
 ## The rules that hold this design together
 
-- **Never reimplement SOPS.** The server shells out to the `sops` binary. Key discovery, MAC verification, and the file format are its problem, and a second implementation of any of them is a security defect waiting to be found.
+- **Never reimplement SOPS.** The server shells out to the `sops` binary. Key discovery, MAC checks, and the file format belong to it. A second implementation of any of them is a security defect.
 - **Plaintext does not touch the disk.** Decryption goes into the buffer over `workspace/applyEdit`. A design that writes a plaintext sidecar, or lets the editor flush plaintext and re-encrypts afterwards, is rejected: the honest answer until Zed supports `textDocument/willSaveWaitUntil` is that the write direction is unfinished, and README.md says so.
 - **The server never logs a decrypted value**, including at debug level, and including in an error it returns to the client.
-- **Anything added to `[tools]` in `mise.toml` is pinned to an exact version.** Rust is the exception and is pinned by `rust-toolchain.toml`, because rustup is what Zed invokes.
+- **Rust is pinned by `rust-toolchain.toml`**, because rustup is what Zed invokes. The Nix dev shell reads the same file, per [ADR-0110](docs/adr/0110-rust.md).
 
 ## Working in the repo
 
-- The task runner is `mise` (root `mise.toml`); commands are `mise run <task>`. `mise run setup` installs the git hooks.
-- `mise run check` runs format, lint, and test together; `mise run pre-commit` is what the git hook calls. `mise run lint` covers both crates, including a clippy pass against the wasm target.
-- Lint policy lives in `Cargo.toml`'s `[lints]` tables, not in the task or in CI flags. A lint exception goes there with the reason, so `cargo clippy` alone reproduces CI.
-- CI is [.github/workflows/pr-checks.yml](.github/workflows/pr-checks.yml): PR title validated as a Conventional Commit, then `mise run lint` and `mise run test`. [.github/workflows/release.yml](.github/workflows/release.yml) builds the four release assets on a `v*` tag, and the extension resolves them by name — renaming an asset breaks installation for everyone.
-- `mise run act` replays the pull request workflow locally with [act](https://github.com/nektos/act). It reads secrets from `.env` — copy `.env.example` first.
+- The toolchain is Nix with flakes. Allow direnv, or run `nix develop`, and run each task as `just <recipe>`. `just setup` installs the git hooks.
+- `just check` runs every linter and the tests. `just lint-rust` covers both crates, including a clippy pass against the wasm target. `just ci` runs every check of `flake.nix` in the Nix sandbox.
+- Lint policy lives in the `[lints]` tables of `Cargo.toml`, not in the recipe or in CI flags. A lint exception goes there with the reason, so `cargo clippy` alone reproduces CI.
+- CI is [.github/workflows/check.yml](.github/workflows/check.yml), which runs `just ci`. [.github/workflows/release.yml](.github/workflows/release.yml) builds the four release assets on a `v*` tag, and the extension resolves them by name. Renaming an asset breaks installation for everyone.
+- The decisions are in [docs/adr/](docs/adr/README.md).
 
 ## Commits
 
-- **Conventional Commits, enforced.** `cog verify` runs on `commit-msg` and `cog check` on `pre-push`, so a malformed message is rejected locally before CI sees it.
-- Commit messages are a title only — no body, no footer.
+- **Conventional Commits, enforced.** The `commit-msg` hook runs `cog verify`, so a malformed message is rejected locally.
+- A commit message is a title only, with no body and no footer.
 - Never push unless asked to.

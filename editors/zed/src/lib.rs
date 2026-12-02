@@ -118,9 +118,8 @@ impl zed::Extension for SopsExtension {
         })
     }
 
-    /// `sops` is often absent from the PATH a GUI editor inherits, and a version-managed install
-    /// is reachable only through a shim. What the worktree can resolve is the default; the
-    /// setting is what overrides it.
+    /// `sops` is often absent from the PATH that a GUI editor inherits, and a version-managed install needs a shim.
+    /// The default is what the worktree can resolve, and the setting overrides it.
     fn language_server_initialization_options(
         &mut self,
         _language_server_id: &LanguageServerId,
