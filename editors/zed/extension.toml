@@ -8,4 +8,5 @@ repository = "https://github.com/tabmadi/sops-lsp"
 
 [language_servers.sops-lsp]
 name = "SOPS"
-languages = ["YAML", "JSON", "TOML"]
+# The text formats of SOPS. `Env` is built into Zed, and `ini` comes from the INI extension.
+languages = ["YAML", "JSON", "Env", "ini"]

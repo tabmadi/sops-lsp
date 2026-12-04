@@ -93,8 +93,8 @@ fn modified(path: &str) -> Option<SystemTime> {
 
 /// The value a line assigns, when the line assigns to `key`.
 fn value_for(line: &str, key: &str) -> Option<String> {
-    let (raw_key, rest) = line.split_once(':')?;
-    if raw_key.trim().trim_matches(['"', '\'']) != key {
+    let (line_key, rest) = crate::split_assignment(line)?;
+    if line_key != key {
         return None;
     }
     let value = rest.trim().trim_end_matches(',').trim_matches(['"', '\'']);
@@ -136,6 +136,18 @@ mod tests {
         assert_eq!(
             value_for("    \"token\": \"abc\",", "token").as_deref(),
             Some("abc")
+        );
+    }
+
+    #[test]
+    fn reads_dotenv_and_ini_values() {
+        assert_eq!(
+            value_for("API_TOKEN=sk-demo", "API_TOKEN").as_deref(),
+            Some("sk-demo")
+        );
+        assert_eq!(
+            value_for("password = hunter2", "password").as_deref(),
+            Some("hunter2")
         );
     }
 

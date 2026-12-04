@@ -134,38 +134,62 @@ fn expand_home(path: &str) -> String {
     }
 }
 
-/// A SOPS file carries a `sops` metadata block holding a `mac`. Both markers are required: a
-/// document that merely mentions sops is a document about SOPS, not an encrypted one.
+/// A SOPS file carries its metadata with a `mac`: a `sops` block in YAML, JSON and INI, and
+/// `sops_` keys in dotenv. Both markers are required: a document that merely mentions sops is a
+/// document about SOPS, not an encrypted one.
 fn is_sops_encrypted(text: &str) -> bool {
     let has_block = text.contains("\nsops:")
         || text.starts_with("sops:")
         || text.contains("\"sops\":")
         || text.contains("[sops]");
-    has_block && text.contains("mac")
+    let has_dotenv_metadata = text.starts_with("sops_mac=") || text.contains("\nsops_mac=");
+    (has_block && text.contains("mac")) || has_dotenv_metadata
 }
 
-/// The key a line assigns to, for YAML, JSON and TOML alike. A line inside the `sops` metadata
-/// block yields nothing: those values are not secrets and reporting them as such teaches the
-/// reader the wrong thing.
+/// The key and the rest of a line that assigns a value: `key: value` in YAML and JSON,
+/// `KEY=value` in dotenv, and `key = value` in INI. The first separator wins, because an
+/// encrypted value holds both `:` and `=`.
+pub(crate) fn split_assignment(line: &str) -> Option<(&str, &str)> {
+    let at = line.find([':', '='])?;
+    let key = line[..at].trim().trim_matches(['"', '\'']);
+    Some((key, &line[at + 1..]))
+}
+
+/// The key a line assigns to, in every text format of SOPS. A line of the SOPS metadata yields
+/// nothing: those values are not secrets and reporting them as such teaches the reader the
+/// wrong thing.
 fn key_at(text: &str, line_number: usize) -> Option<String> {
     let lines: Vec<&str> = text.lines().collect();
     let line = lines.get(line_number)?;
-    if in_sops_block(&lines, line_number) {
+    let trimmed = line.trim_start();
+    if trimmed.starts_with(['#', ';', '[']) || in_sops_block(&lines, line_number) {
         return None;
     }
-    let (raw_key, rest) = line.split_once(':')?;
-    if rest.trim().is_empty() {
+    let (key, rest) = split_assignment(line)?;
+    if rest.trim().is_empty() || key.is_empty() || key.contains(char::is_whitespace) {
         return None;
     }
-    let key = raw_key.trim().trim_matches(['"', '\'']);
-    if key.is_empty() || key.contains(char::is_whitespace) {
+    let is_dotenv_metadata = key.starts_with("sops_")
+        && trimmed
+            .get(key.len()..)
+            .is_some_and(|rest| rest.starts_with('='));
+    if is_dotenv_metadata {
         return None;
     }
     Some(key.to_string())
 }
 
-/// Whether a line sits under the top-level `sops:` key, by indentation.
+/// Whether a line sits under the top-level `sops:` key, by indentation, or in the `[sops]`
+/// section of an INI file.
 fn in_sops_block(lines: &[&str], line_number: usize) -> bool {
+    let section = lines[..=line_number]
+        .iter()
+        .rev()
+        .map(|line| line.trim())
+        .find(|line| line.starts_with('[') && line.ends_with(']'));
+    if section == Some("[sops]") {
+        return true;
+    }
     let indent = |line: &str| line.len() - line.trim_start().len();
     if indent(lines[line_number]) == 0 {
         return lines[line_number].trim_start().starts_with("sops:");
@@ -256,6 +280,44 @@ mod tests {
             sops_path(Some(&serde_json::json!({"sops": {"path": "  "}}))),
             None
         );
+    }
+
+    const DOTENV: &str = concat!(
+        "# comment\n",
+        "API_TOKEN=ENC[AES256_GCM,data:abc,type:str]\n",
+        "sops_mac=ENC[AES256_GCM,data:def,type:str]\n",
+        "sops_version=3.13.1\n",
+    );
+
+    const INI: &str = concat!(
+        "[database]\n",
+        "password = ENC[AES256_GCM,data:abc,type:str]\n",
+        "[sops]\n",
+        "mac = ENC[AES256_GCM,data:def,type:str]\n",
+        "version = 3.13.1\n",
+    );
+
+    #[test]
+    fn recognises_dotenv_and_ini_documents() {
+        assert!(is_sops_encrypted(DOTENV));
+        assert!(is_sops_encrypted(INI));
+        assert!(!is_sops_encrypted("API_TOKEN=plain\n"));
+    }
+
+    #[test]
+    fn reads_dotenv_and_ini_keys() {
+        assert_eq!(key_at(DOTENV, 1).as_deref(), Some("API_TOKEN"));
+        assert_eq!(key_at(INI, 1).as_deref(), Some("password"));
+    }
+
+    #[test]
+    fn ignores_dotenv_and_ini_metadata() {
+        assert_eq!(key_at(DOTENV, 0), None, "a comment");
+        assert_eq!(key_at(DOTENV, 2), None, "sops_mac");
+        assert_eq!(key_at(DOTENV, 3), None, "sops_version");
+        assert_eq!(key_at(INI, 0), None, "a section header");
+        assert_eq!(key_at(INI, 3), None, "the [sops] section");
+        assert_eq!(key_at(INI, 4), None, "the [sops] section");
     }
 
     #[test]
