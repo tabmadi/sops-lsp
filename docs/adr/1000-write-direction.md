@@ -6,7 +6,7 @@
 
 ## Context
 
-[ADR-0000](0000-foundations.md) puts no plaintext on disk. A user who edits a SOPS file in Zed needs plaintext in a buffer and ciphertext in the file.
+[ADR-0000](0000-foundations.md) settles the architecture: a language server that runs the `sops` binary, and no plaintext on disk. This ADR decides only the save path. A user who edits a SOPS file in Zed needs plaintext in a buffer and ciphertext in the file.
 
 The research in [zed-save-path.md](../product/zed-save-path.md) and [sops-extensions-for-zed.md](../product/sops-extensions-for-zed.md) shows what Zed gives a server and an extension:
 
@@ -35,7 +35,6 @@ The research in [zed-save-path.md](../product/zed-save-path.md) and [sops-extens
 | A FIFO in place of a sidecar | unmet. The session store | unmet. Zed also reads and scans the path | met | unmet | met | Rejected on drivers 1 and 2 |
 | A FUSE mount that shows decrypted files | unmet. The session store | met | met | unmet. It needs a daemon, macFUSE, or WinFsp | met | Rejected on drivers 1 and 4 |
 | `sops edit` with `SOPS_EDITOR` set to `zed --wait` | unmet. `sops` writes a file in `TMPDIR`, and the session store | met | met | unmet. [zed#54203](https://github.com/zed-industries/zed/issues/54203) breaks `--wait` | met | Rejected on drivers 1 and 4 |
-| Decrypt in the WebAssembly extension | met | met | unmet | met | unmet | Rejected on driver 3, per [ADR-0000](0000-foundations.md) |
 
 Sources:
 
