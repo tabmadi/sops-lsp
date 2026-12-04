@@ -30,6 +30,7 @@ A language server for SOPS-encrypted files, plus the Zed extension that starts i
 - `just check` runs every linter and the tests. `just lint-rust` covers both crates, including a clippy pass against the wasm target. `just ci` runs every check of `flake.nix` in the Nix sandbox.
 - Lint policy lives in the `[lints]` tables of `Cargo.toml`, not in the recipe or in CI flags. A lint exception goes there with the reason, so `cargo clippy` alone reproduces CI.
 - CI is [.github/workflows/check.yml](.github/workflows/check.yml), which runs `just ci`. [.github/workflows/release.yml](.github/workflows/release.yml) builds the four release assets on a `v*` tag, and the extension resolves them by name. Renaming an asset breaks installation for everyone.
+- `examples/` holds an encrypted file in each text format of SOPS and the test key that opens them. `tests/examples.rs` runs the server over them. A change to how the server reads a format adds or changes a file there.
 - The decisions are in [docs/adr/](docs/adr/README.md).
 
 ## Commits

@@ -63,6 +63,8 @@
                 ./Cargo.toml
                 ./Cargo.lock
                 ./src
+                ./tests
+                ./examples
               ];
             };
             cargoLock.lockFile = ./Cargo.lock;

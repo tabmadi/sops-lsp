@@ -1,0 +1,3 @@
+# The test key of examples/, per examples/README.md. It decrypts only made-up values, so anyone may read it.
+examples/age-key.txt:generic-api-key:2
+examples/age-key.txt:age-secret-key:3

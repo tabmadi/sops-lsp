@@ -22,6 +22,8 @@
 .env*
 !.envrc
 !.env.example
+# The dotenv sample of examples/ holds only ciphertext of made-up values.
+!examples/.env
 
 # Nix, per ADR-0100
 .direnv/

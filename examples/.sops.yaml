@@ -1,0 +1,9 @@
+# The test key of the examples, per examples/README.md. It protects only made-up values.
+creation_rules:
+  - age: age12w3xgnffc4hy7r69dehfu9xu5g3x4wc88qmgq8z0aep7y43l0dnsmchhdt
+# The indent that dprint checks, so an encrypted file passes `just lint` as sops writes it.
+stores:
+  yaml:
+    indent: 2
+  json:
+    indent: 2
