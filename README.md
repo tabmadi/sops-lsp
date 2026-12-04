@@ -46,7 +46,7 @@ just ci       # every check of flake.nix, in the Nix sandbox
 
 `just` lists every recipe. [AGENTS.md](AGENTS.md) describes the layout of the repo.
 
-[examples/](examples/README.md) holds an encrypted file in each format of SOPS, with a test key. Open that folder in Zed to try the extension by hand. `just test` hovers the same files.
+[examples/](examples/README.md) holds an encrypted file in each format of SOPS, with a test key. The dev shell has `sops`, the test key, and a `sops-lsp` that runs the current source. So the files in `examples/` decrypt in Zed with no more setup. `just test` hovers the same files.
 
 ## Configuration
 

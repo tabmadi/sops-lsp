@@ -54,6 +54,22 @@
           };
           cargoToml = fromTOML (builtins.readFile ./Cargo.toml);
 
+          # The extension prefers a sops-lsp on PATH. In the dev shell, this one builds the server of the
+          # checkout and runs it, so Zed always runs the current source. cargo writes to stderr, so stdout
+          # stays the LSP channel.
+          devServer = pkgs.writeShellApplication {
+            name = "sops-lsp";
+            runtimeInputs = [
+              rust
+              pkgs.gitMinimal
+            ];
+            text = ''
+              root=$(git rev-parse --show-toplevel)
+              cargo build --release --quiet --manifest-path "$root/Cargo.toml"
+              exec "$root/target/release/sops-lsp" "$@"
+            '';
+          };
+
           server = rustPlatform.buildRustPackage {
             pname = "sops-lsp";
             inherit (cargoToml.package) version;
@@ -97,7 +113,11 @@
               pkgs.sops
               pkgs.cargo-zigbuild
               pkgs.zig
+              devServer
             ];
+            # The test key of examples/, per examples/README.md. sops adds it to the keys of the user, so a
+            # real key still works. `sh` finds the checkout from the folder of the file that sops opens.
+            env.SOPS_AGE_KEY_CMD = ''sh -c "cat \"$(git rev-parse --show-toplevel)/examples/age-key.txt\""'';
             compiler = true;
             hooks.rust = {
               name = "cargo fmt";
