@@ -26,8 +26,9 @@ Editing in place depends on Zed. Zed sends no `textDocument/willSaveWaitUntil`, 
    nix build
    ```
 
-2. Start Zed from the dev shell, with `nix develop --command zed .`. Zed builds a dev extension with the `cargo` on its own `PATH`, and the dev shell has Rust with the `wasm32-wasip2` target.
+2. Start Zed from the dev shell, with `nix develop --command zed .`. Arch Linux and nixpkgs name the command `zeditor`. Zed builds a dev extension with the `cargo` on its own `PATH`, and the dev shell has Rust with the `wasm32-wasip2` target.
 3. In Zed, run `zed: install dev extension` and select `editors/zed`.
+4. For INI files, install the `ini` extension. Zed suggests it when you open an `.ini` file.
 
 The extension prefers a `sops-lsp` on `PATH` over anything it has downloaded, so a local build always wins. With no binary on `PATH`, it downloads the matching release asset.
 

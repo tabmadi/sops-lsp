@@ -19,7 +19,7 @@ Each file holds the same made-up values, such as the password `hunter2`.
 
 ## Try it in Zed
 
-1. Start Zed from the dev shell: `nix develop --command zed .`.
+1. Start Zed from the dev shell: `nix develop --command zed .`. Arch Linux and nixpkgs name the command `zeditor`.
 2. Install the dev extension, per the README.
 3. Open a file in `examples/` and hover an encrypted value. The hover shows the plaintext. A line of the SOPS metadata shows nothing.
 
