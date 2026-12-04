@@ -4,75 +4,72 @@
 
 A language server for [SOPS](https://github.com/getsops/sops)-encrypted files, and a [Zed](https://zed.dev) extension that runs it.
 
+## What it does
+
 Editing a SOPS file means `sops edit` in a terminal, or a decrypted file that you must remember to delete. This server shows the plaintext in the editor with no file on disk. The encryption stays in the `sops` binary, which the server runs and never reimplements.
 
-## Status
+It reads every text format of SOPS: YAML, JSON, dotenv, and INI. Zed has the `Env` language built in, and INI needs the `ini` extension of Zed. A file in the binary format of SOPS has no text to hover.
 
-Early. Hovering a value in a SOPS-encrypted document shows its plaintext. Nothing is written: the document is not marked, not edited, and not decrypted to disk.
+Hovering a value in a SOPS-encrypted document shows its plaintext. Nothing is written: the document is not marked, not edited, and not decrypted to disk.
 
-Editing in place depends on Zed. Zed sends no `textDocument/willSaveWaitUntil`, so a server cannot encrypt a buffer before Zed writes it. Zed also stores the text of each unsaved buffer in its own database, so decrypted text in a buffer reaches the disk with no save. Every SOPS extension for Zed that edits in place puts plaintext on disk. This project does not. [ADR-1000](docs/adr/1000-write-direction.md) compares each option, and [the research](docs/product/zed-save-path.md) holds the evidence from the Zed source.
+Editing in place depends on Zed. Zed sends no `textDocument/willSaveWaitUntil`, so a server cannot encrypt a buffer before Zed writes it. Zed also stores the text of each unsaved buffer in its own database, so decrypted text in a buffer reaches the disk with no save. Every SOPS extension for Zed that edits in place puts plaintext on disk. This project does not. [ADR-1000](docs/adr/1000-write-direction.md) compares each option, and [issue #2](https://github.com/tabmadi/sops-lsp/issues/2) tracks edit support.
 
-## Install
+## Getting started
 
-### As a Zed dev extension
+### Install as a Zed dev extension
+
+1. Build the server, and put `result/bin/sops-lsp` on `PATH`:
+
+   ```sh
+   git clone https://github.com/tabmadi/sops-lsp
+   cd sops-lsp
+   nix build
+   ```
+
+2. Start Zed from the dev shell, with `nix develop --command zed .`. Zed builds a dev extension with the `cargo` on its own `PATH`, and the dev shell has Rust with the `wasm32-wasip2` target.
+3. In Zed, run `zed: install dev extension` and select `editors/zed`.
+
+The extension prefers a `sops-lsp` on `PATH` over anything it has downloaded, so a local build always wins. With no binary on `PATH`, it downloads the matching release asset.
+
+`sops` must be on `PATH`, with your keys configured as usual. The extension passes the shell environment of the worktree to the server, so `SOPS_AGE_KEY_FILE` and the other settings reach it.
+
+### Develop
+
+Allow direnv, or run `nix develop`. Then run each task through `just`:
 
 ```sh
-git clone https://github.com/tabmadi/sops-lsp
-cd sops-lsp
-cargo build --release          # the server
+just setup    # build the dev shell and install the git hooks
+just check    # every linter and the tests
+just build    # the server binary
+just ci       # every check of flake.nix, in the Nix sandbox
 ```
 
-Put the binary `target/release/sops-lsp` on `PATH`. Then in Zed run `zed: install dev extension` and select `editors/zed`.
+`just` lists every recipe. [AGENTS.md](AGENTS.md) describes the layout of the repo.
 
-The extension prefers a `sops-lsp` on `PATH` over anything it has downloaded, so a working build always wins. With no binary on `PATH` it fetches the matching release asset instead.
+## Configuration
 
-`sops` itself must be on `PATH`, with your keys configured as usual. The extension passes the shell environment of the worktree to the server, so `SOPS_AGE_KEY_FILE` and the other settings reach it.
-
-## Settings
-
-The server needs the `sops` binary. It is often missing from the PATH a GUI editor inherits, and a
-version-managed install is reachable only through a shim or an absolute path. The extension
-defaults to what the worktree can resolve. Override it in the `settings.json` of Zed:
+The server needs the `sops` binary. It is often missing from the `PATH` that a GUI editor inherits. The extension uses the `sops` that the worktree resolves. To use another one, set its path in the `settings.json` of Zed:
 
 ```json
 {
   "lsp": {
     "sops-lsp": {
       "initialization_options": {
-        "sops": { "path": "~/.local/share/mise/shims/sops" }
+        "sops": { "path": "/home/me/.nix-profile/bin/sops" }
       }
     }
   }
 }
 ```
 
-`sops` runs in the directory of the edited file. So a shim resolves the version that its project
-pins. `.sops.yaml` is found from the file, not from where the editor started. A directory with no pinned version needs an absolute path to the
-binary instead.
+`sops` runs in the folder of the edited file, so it finds `.sops.yaml` from the file and not from where Zed started.
 
-`lsp.sops-lsp.binary.path` overrides the language server itself, the way it does for any Zed
-language server.
+`lsp.sops-lsp.binary.path` overrides the language server itself, as for any Zed language server.
 
-## Development
+## Decisions
 
-```sh
-mise run setup      # git hooks
-mise run check      # format, lint, test
-mise run build      # the server binary
-mise run lint       # clippy over both crates, including the wasm target
-```
+The decisions are in [docs/adr/](docs/adr/README.md). [ADR-0000](docs/adr/0000-foundations.md) states the rules that hold the design together.
 
-Rust is pinned by [`rust-toolchain.toml`](rust-toolchain.toml) rather than by mise, because rustup is what Zed invokes when it builds the extension.
-
-## Layout
-
-| Path | What it is |
-| --- | --- |
-| `src/` | the language server, a native binary |
-| `editors/zed/` | the Zed extension: a wasm32-wasip2 cdylib that locates and starts the server |
-
-`editors/zed` is excluded from the workspace and carries its own lockfile, because Zed builds it on its own terms.
-
-## Licence
+## License
 
 Apache-2.0.

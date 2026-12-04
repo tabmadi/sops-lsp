@@ -63,10 +63,14 @@ test: in-shell
 build: in-shell
     cargo build --release
 
-# Build and package one release asset. The release workflow runs it on each platform, outside Nix
-release-asset target=env("TARGET"):
-    rustup target add {{ target }}
-    cargo build --release --target {{ target }}
+# Build and package every release asset, per ADR-0110. The release workflow runs it
+release-assets: in-shell
+    for target in x86_64-unknown-linux-musl aarch64-unknown-linux-musl x86_64-apple-darwin aarch64-apple-darwin; do just release-asset "$target"; done
+
+# Build and package one release asset. An asset that refers to the Nix store fails, because it cannot run without Nix
+release-asset target: in-shell
+    cargo zigbuild --release --target {{ target }}
+    ! grep -q /nix/store "target/{{ target }}/release/sops-lsp"
     tar -czf "sops-lsp-{{ target }}.tar.gz" -C "target/{{ target }}/release" sops-lsp
 
 # Publish the release of a tag with every asset in this folder. The release workflow runs it

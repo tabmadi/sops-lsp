@@ -1,5 +1,1 @@
 # The settings of tabkit, per ADR-0104.
-
-# The release builds on macOS and Linux runners without Nix, per ADR-0110. Each step calls one recipe directly.
-[rules."workflow/thin"]
-exempt = ["**/check.yml", ".github/workflows/release.yml"]

@@ -34,4 +34,5 @@ The tier is the exit cost: **1** is months, and it can touch user data. **2** is
 | nixfmt | Nix formatting | none, it is the official formatter of Nix |
 | actionlint | the workflow lint | zizmor |
 | Zed | the supported editor | VS Code, a JetBrains IDE, Neovim, Helix |
-| rust-overlay | the Rust pin in Nix | Rust from nixpkgs |
+| rust-overlay | the Rust pin in Nix, with the extra targets | Rust from nixpkgs, `rust-toolchain.toml` with rustup |
+| cargo-zigbuild with zig | cross-linking the release assets on Linux | a native runner for each platform |

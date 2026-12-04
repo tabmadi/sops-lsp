@@ -1,5 +1,4 @@
-# The toolchain, the git hooks, and the checks, per ADR-0100 and ADR-0110. rust-overlay reads the Rust pin of
-# rust-toolchain.toml, with the wasm target that the Zed extension needs.
+# The toolchain, the git hooks, the checks, and the release assets, per ADR-0100 and ADR-0110.
 {
   description = "A language server for SOPS-encrypted files, and the Zed extension that starts it";
 
@@ -22,6 +21,7 @@
       url = "github:tabmadi/github-project-template";
       flake = false;
     };
+    # The Rust pin, per ADR-0110: flake.lock fixes which stable release `latest` is.
     rust-overlay = {
       url = "github:oxalica/rust-overlay";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -36,7 +36,18 @@
       perSystem =
         { pkgs, lib, ... }:
         let
-          rust = (inputs.rust-overlay.lib.mkRustBin { } pkgs).fromRustupToolchainFile ./rust-toolchain.toml;
+          # The release assets, per ADR-0110. cargo-zigbuild links all four on Linux. A Linux asset is a static musl
+          # binary, and a macOS asset links only the libraries in /usr/lib, so each runs on a machine without Nix.
+          releaseTargets = [
+            "x86_64-unknown-linux-musl"
+            "aarch64-unknown-linux-musl"
+            "x86_64-apple-darwin"
+            "aarch64-apple-darwin"
+          ];
+          # The Zed extension compiles to wasm32-wasip2.
+          rust = (inputs.rust-overlay.lib.mkRustBin { } pkgs).stable.latest.default.override {
+            targets = [ "wasm32-wasip2" ] ++ releaseTargets;
+          };
           rustPlatform = pkgs.makeRustPlatform {
             cargo = rust;
             rustc = rust;
@@ -82,6 +93,8 @@
               rust
               pkgs.rust-analyzer
               pkgs.sops
+              pkgs.cargo-zigbuild
+              pkgs.zig
             ];
             compiler = true;
             hooks.rust = {

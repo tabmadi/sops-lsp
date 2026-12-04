@@ -1,58 +1,23 @@
 name: Release
 
 # The Zed extension downloads the server from a release asset, and finds it by the name sops-lsp-<target>.tar.gz.
-# editors/zed/src/lib.rs holds that name.
+# editors/zed/src/lib.rs holds that name. One Linux job builds all four assets in the dev shell, per ADR-0110.
 on:
   push:
     tags: ["v*"]
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
-  build:
-    name: ${{ matrix.target }}
-    runs-on: ${{ matrix.runner }}
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - target: x86_64-unknown-linux-gnu
-            runner: ubuntu-latest
-          - target: aarch64-unknown-linux-gnu
-            runner: ubuntu-24.04-arm
-          - target: x86_64-apple-darwin
-            runner: macos-15-intel
-          - target: aarch64-apple-darwin
-            runner: macos-latest
-    steps:
-      - uses: actions/checkout@v4
-
-      - uses: extractions/setup-just@v3
-
-      - name: Build and package
-        env:
-          TARGET: ${{ matrix.target }}
-        run: just release-asset
-
-      - uses: actions/upload-artifact@v4
-        with:
-          name: sops-lsp-${{ matrix.target }}
-          path: sops-lsp-${{ matrix.target }}.tar.gz
-
   release:
-    needs: build
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/download-artifact@v4
-        with:
-          merge-multiple: true
-
-      - uses: extractions/setup-just@v3
-
-      - name: Publish
-        env:
+      - uses: actions/checkout@v7.0.1
+      - uses: cachix/install-nix-action@v32.0.0
+      - run: nix develop --command just release-assets
+      - env:
           GH_TOKEN: ${{ github.token }}
-        run: just release-publish
+        run: nix develop --command just release-publish

@@ -20,9 +20,9 @@ A language server for SOPS-encrypted files, plus the Zed extension that starts i
 ## The rules that hold this design together
 
 - **Never reimplement SOPS.** The server shells out to the `sops` binary. Key discovery, MAC checks, and the file format belong to it. A second implementation of any of them is a security defect.
-- **Plaintext does not touch the disk.** Decryption goes into the buffer over `workspace/applyEdit`. A design that writes a plaintext sidecar, or lets the editor flush plaintext and re-encrypts afterwards, is rejected: the honest answer until Zed supports `textDocument/willSaveWaitUntil` is that the write direction is unfinished, and README.md says so.
+- **Plaintext does not touch the disk.** The plaintext lives only in a hover response, and the server edits no buffer. A plaintext sidecar, a formatter that encrypts on save, and a re-encrypt after the save are each rejected, per [ADR-1000](docs/adr/1000-write-direction.md). Edit support waits on Zed, and [issue #2](https://github.com/tabmadi/sops-lsp/issues/2) tracks it.
 - **The server never logs a decrypted value**, including at debug level, and including in an error it returns to the client.
-- **Rust is pinned by `rust-toolchain.toml`**, because rustup is what Zed invokes. The Nix dev shell reads the same file, per [ADR-0110](docs/adr/0110-rust.md).
+- **Rust is pinned by `flake.lock`**, through rust-overlay in `flake.nix`. One Linux job cross-builds every release asset in the dev shell, per [ADR-0110](docs/adr/0110-rust.md).
 
 ## Working in the repo
 
