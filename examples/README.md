@@ -29,7 +29,7 @@ The dev shell sets all that the extension needs:
 - A `sops-lsp` that builds the server of the checkout and runs it, so the extension runs the current source with no install.
 - `SOPS_AGE_KEY_CMD`, which gives `sops` the test key in addition to the keys of the user.
 
-`.zed/settings.json` makes Zed load the dev shell through direnv.
+Zed takes the environment of the terminal that starts it, so start it from the dev shell as in step 1.
 
 ## Change an example
 

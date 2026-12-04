@@ -8,9 +8,6 @@
   "ensure_final_newline_on_save": true,
   "remove_trailing_whitespace_on_save": true,
   "format_on_save": "off",
-  // The dev shell gives the language servers sops, a sops-lsp that runs the current source, and the
-  // test key of examples/. `direct` loads it whatever the user settings say.
-  "load_direnv": "direct",
   "languages": {
     "JSON": {
       "format_on_save": "on",

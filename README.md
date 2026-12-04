@@ -69,6 +69,15 @@ The server needs the `sops` binary. It is often missing from the `PATH` that a G
 
 `lsp.sops-lsp.binary.path` overrides the language server itself, as for any Zed language server.
 
+### The environment of the server
+
+The server and `sops` get the environment of the project from Zed, and `sops` finds its keys there, such as `SOPS_AGE_KEY_FILE`. Zed takes that environment in one of two ways:
+
+- When you open a project from a terminal with `zed`, Zed uses the environment of that terminal. It does not load the `.envrc` of the project. So run `zed` from a terminal in which direnv has loaded the project.
+- When you open a project from the launcher of your desktop, Zed loads the `.envrc` of the project with direnv.
+
+If a hover shows that `sops` cannot run or cannot find a key, check that the environment of the project has them.
+
 ## Decisions
 
 The decisions are in [docs/adr/](docs/adr/README.md). [ADR-0000](docs/adr/0000-foundations.md) states the rules that hold the design together.
