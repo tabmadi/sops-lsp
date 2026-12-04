@@ -1,5 +1,5 @@
 //! A language server for SOPS-encrypted files. It shows decrypted values and never writes them.
-//! Zed has no `will_save_wait_until`, so the server cannot re-encrypt before a save. It leaves buffers alone, per ADR-0000.
+//! Zed has no `will_save_wait_until`, so the server cannot re-encrypt before a save. It leaves buffers alone, per ADR-1000.
 
 mod decrypt;
 

@@ -4,15 +4,13 @@
 
 A language server for [SOPS](https://github.com/getsops/sops)-encrypted files, and a [Zed](https://zed.dev) extension that runs it.
 
-Editing a SOPS file means `sops edit` in a terminal, or a decrypted file that you must remember to delete. This server moves that into the editor. It replaces the ciphertext in the buffer with plaintext over `workspace/applyEdit`. The encryption stays in the `sops` binary, which the server runs and never reimplements.
+Editing a SOPS file means `sops edit` in a terminal, or a decrypted file that you must remember to delete. This server shows the plaintext in the editor with no file on disk. The encryption stays in the `sops` binary, which the server runs and never reimplements.
 
 ## Status
 
 Early. Hovering a value in a SOPS-encrypted document shows its plaintext. Nothing is written: the document is not marked, not edited, and not decrypted to disk.
 
-The write direction depends on the editor. The LSP request `textDocument/willSaveWaitUntil` lets a server rewrite a buffer *before* the editor writes it to disk. It is the only way to re-encrypt with no plaintext on the filesystem. Zed declares `did_save` and not `will_save_wait_until`, in [`crates/lsp/src/lsp.rs`](https://github.com/zed-industries/zed/blob/main/crates/lsp/src/lsp.rs). So any save path in Zed has a window where plaintext exists on disk. This project ships no design that hides that window.
-
-The decrypt direction needs nothing from upstream: Zed already declares `apply_edit` and handles server-to-client `workspace/applyEdit`.
+Editing in place depends on Zed. Zed sends no `textDocument/willSaveWaitUntil`, so a server cannot encrypt a buffer before Zed writes it. Zed also stores the text of each unsaved buffer in its own database, so decrypted text in a buffer reaches the disk with no save. Every SOPS extension for Zed that edits in place puts plaintext on disk. This project does not. [ADR-1000](docs/adr/1000-write-direction.md) compares each option, and [the research](docs/product/zed-save-path.md) holds the evidence from the Zed source.
 
 ## Install
 

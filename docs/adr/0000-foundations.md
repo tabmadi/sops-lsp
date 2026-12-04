@@ -19,7 +19,7 @@ SOPS already owns key discovery, MAC checks, and the file format. A second imple
 
 | Option | Driver 1 | Driver 2 | Driver 3 | Verdict |
 | --- | --- | --- | --- | --- |
-| **A language server that runs the `sops` binary, and a thin Zed extension** | met | met. The plaintext goes into the buffer over `workspace/applyEdit` | met | **Chosen** |
+| **A language server that runs the `sops` binary, and a thin Zed extension** | met | met. The plaintext stays in a hover response, per [ADR-1000](1000-write-direction.md) | met | **Chosen** |
 | A Zed extension that decrypts in WebAssembly | unmet. It reimplements SOPS | met | unmet | Rejected |
 | A plaintext sidecar file that the editor opens | met | unmet | met | Rejected |
 
@@ -31,7 +31,7 @@ SOPS already owns key discovery, MAC checks, and the file format. A second imple
 | `editors/zed/` | the Zed extension, a `wasm32-wasip2` library with its own lockfile, outside the workspace |
 | `.github/workflows/release.yml` | the four release assets on a `v*` tag. The extension finds them by name |
 
-The write direction waits for `textDocument/willSaveWaitUntil` in Zed. Until then the server writes nothing.
+The server edits no buffer and writes nothing. [ADR-1000](1000-write-direction.md) holds the options for the write direction and what Zed must give first.
 
 **The recipe names are a contract.** The recipes `setup`, `format`, `lint`, `test`, `check`, and `ci` always exist, per [ADR-0103](0103-tasks.md).
 

@@ -19,5 +19,6 @@ Each ADR has a one-sentence **Decides** line and ends with a flat **Rules** sect
 | [0203](0203-policy-enforcement.md) | Each rule is enforced at the earliest layer that its party cannot bypass, one layer for each class, and review holds the rest |
 | [0602](0602-behaviour-requirements.md) | What the code does is a list of EARS requirements with IDs, a test cites each ID, and tabkit checks the trace |
 | [0701](0701-product-design-and-discovery.md) | Product research is dated evidence with its sources, and it binds nothing until an ADR cites it |
+| [1000](1000-write-direction.md) | The server shows plaintext only on hover until Zed gives a write hook that fails closed and keeps plaintext out of its session store |
 
 A new ADR starts from [`_template.md`](_template.md).
