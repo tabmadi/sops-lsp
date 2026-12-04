@@ -31,12 +31,11 @@ impl SopsExtension {
             language_server_id,
             &zed::LanguageServerInstallationStatus::CheckingForUpdate,
         );
-        let release = zed::latest_github_release(
+        // The release whose tag is this version of the extension, per ADR-0112. A newer server can
+        // reach GitHub weeks before the extension that knows it reaches the registry of Zed.
+        let release = zed::github_release_by_tag_name(
             REPOSITORY,
-            zed::GithubReleaseOptions {
-                require_assets: true,
-                pre_release: false,
-            },
+            &format!("v{}", env!("CARGO_PKG_VERSION")),
         )?;
         let asset_name = asset_name()?;
         let asset = release

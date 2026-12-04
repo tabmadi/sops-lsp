@@ -41,6 +41,7 @@ The server edits no buffer and writes nothing. [ADR-1000](1000-write-direction.m
 - The server is as safe as the `sops` binary it runs.
 - **Saving an edit is not supported.** README.md says so.
 - **A renamed release asset breaks every install of the extension.**
+- **A server fix reaches a Zed user only with a new version of the extension.** The extension downloads the server release whose tag is its own version. So an extension never runs a server that it was not released with.
 
 ## Rules
 
@@ -48,5 +49,6 @@ The server edits no buffer and writes nothing. [ADR-1000](1000-write-direction.m
 - No plaintext reaches the disk.
 - The server never logs a decrypted value, at any level and in no error.
 - A release asset is named `sops-lsp-<target>.tar.gz`.
+- The extension downloads the server release whose tag is `v` and its own version.
 - Every ADR has a `Status`, a one-sentence `Decides` line, and the sections of `_template.md`.
 - The recipes `setup`, `format`, `lint`, `test`, `check`, and `ci` exist, and their names do not change.
